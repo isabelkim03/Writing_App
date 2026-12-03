@@ -123,15 +123,33 @@ function ensureDataDir(): void {
   }
 }
 
+// TEMPORARY one-time cleanup: remove the test student used while checking the deployment.
+const REMOVE_STUDENT_IDS = ['test-check'];
+
+function purgeTestStudents(db: DatabaseSchema): boolean {
+  const before = JSON.stringify([Object.keys(db.students).length, db.records.length, Object.keys(db.sessions).length]);
+  for (const id of REMOVE_STUDENT_IDS) delete db.students[id];
+  db.records = db.records.filter((r) => !REMOVE_STUDENT_IDS.includes(r.studentId));
+  for (const [token, sess] of Object.entries(db.sessions)) {
+    if (sess.role === 'student' && REMOVE_STUDENT_IDS.includes(sess.userId)) delete db.sessions[token];
+  }
+  return before !== JSON.stringify([Object.keys(db.students).length, db.records.length, Object.keys(db.sessions).length]);
+}
+
 async function loadDb(): Promise<DatabaseSchema> {
   if (USE_REDIS) {
     const raw = await redisCommand(['GET', REDIS_KEY]);
     if (typeof raw !== 'string' || !raw) return emptyDb();
+    let db: DatabaseSchema;
     try {
-      return normalizeDb(JSON.parse(raw) as Partial<DatabaseSchema>);
+      db = normalizeDb(JSON.parse(raw) as Partial<DatabaseSchema>);
     } catch {
       return emptyDb();
     }
+    if (purgeTestStudents(db)) {
+      await redisCommand(['SET', REDIS_KEY, JSON.stringify(db)]);
+    }
+    return db;
   }
   ensureDataDir();
   if (!fs.existsSync(DB_PATH)) {
