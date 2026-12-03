@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F8FAF7;
+    color: #1A241E;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes dinoGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 14px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55), 0 0 22px rgba(245, 158, 11, 0.45);
+  }
+}
+
+.step-glow {
+  animation: dinoGlowPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dinoSlowGlowBlink {
+  0% {
+    background-color: rgba(253, 224, 71, 0.92);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 0 16px rgba(245, 158, 11, 0.42);
+  }
+  50% {
+    background-color: rgba(254, 249, 195, 0.25);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.12), 0 0 4px rgba(245, 158, 11, 0.08);
+  }
+  100% {
+    background-color: rgba(253, 224, 71, 0.92);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55), 0 0 16px rgba(245, 158, 11, 0.42);
+  }
+}
+
+/* ~1.15s per cycle (> 1s), fades in and out 3 times, then stays glowing */
+.glow-blink-3 {
+  animation: dinoSlowGlowBlink 1.15s ease-in-out 3 forwards;
+}
+
+.glow-steady {
+  background-color: rgba(253, 224, 71, 0.9);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5), 0 0 14px rgba(245, 158, 11, 0.35);
+}
+
+@keyframes dinoGentleBounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.mini-dino-bounce {
+  animation: dinoGentleBounce 1.6s ease-in-out infinite;
+}
+
+@keyframes dinoCardGentleBlink {
+  0%, 100% {
+    background-color: #fffbeb;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 14px rgba(245, 158, 11, 0.25);
+  }
+  50% {
+    background-color: #fef3c7;
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 6px rgba(245, 158, 11, 0.12);
+  }
+}
+
+.card-gentle-blink {
+  animation: dinoCardGentleBlink 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-glow {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5);
+  }
+
+  .glow-blink-3 {
+    animation: none;
+    background-color: rgba(253, 224, 71, 0.9);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.5);
+  }
+
+  .mini-dino-bounce {
+    animation: none;
+  }
+
+  .card-gentle-blink {
+    animation: none;
+    background-color: #fef3c7;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+  }
+}
