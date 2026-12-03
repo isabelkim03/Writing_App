@@ -101,7 +101,7 @@ export default function StartScreen({
                 Dino Write!
               </h1>
               <p className="text-base text-slate-700 mt-1">
-                Write 2–3 short sentences. Get one tiny dino hint and earn a sticker!
+                Write 3 sentences. Get hints from Coach Dino and earn stickers!
               </p>
             </div>
           </div>
