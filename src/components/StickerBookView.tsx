@@ -1,7 +1,6 @@
-import { ArrowLeft, Award, Check, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowLeft, Award, Check, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/topics';
 import { STICKER_CATALOG, TOPIC_BADGE_MAP } from '../utils/targetSentences';
-import { speakBilingualMessages } from '../utils/soundAndSpeech';
 import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
 import type { StickerCode, StudentProfile, TopicId, UserSession } from '../types/dino';
 
@@ -37,8 +36,12 @@ export default function StickerBookView({
           <h1 className="font-display text-3xl font-bold text-slate-900">
             {session ? `${session.name}'s Sticker Book` : 'My Sticker Book'}
           </h1>
+          <p className="text-sm font-semibold text-slate-500">내 스티커북</p>
           <p className="text-sm text-slate-600 mt-1">
             Every finished writing earns Dino stickers! Collect 5 stickers to hatch a Dino Friend.
+          </p>
+          <p className="text-sm text-slate-500">
+            글을 끝낼 때마다 공룡 스티커를 받아요! 스티커 5개를 모으면 공룡 친구가 태어나요.
           </p>
         </div>
         <button
@@ -54,12 +57,20 @@ export default function StickerBookView({
       {/* 3 Topic Writer Badges (🐶 Animal Writer / 🍓 Food Writer / 🧸 Toy Writer 🏅) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-xl font-bold text-slate-900">
-            🏅 Topic Writer Badges
-          </h2>
-          <p className="text-xs text-slate-600">
-            Collect all three &ldquo;I Can Write&rdquo; stickers in a topic to earn its badge!
-          </p>
+          <div>
+            <h2 className="font-display text-xl font-bold text-slate-900">
+              🏅 Topic Writer Badges
+            </h2>
+            <p className="text-sm font-semibold text-slate-500">주제 작가 배지</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-slate-600">
+              Collect all three &ldquo;I Can Write&rdquo; stickers in a topic to earn its badge!
+            </p>
+            <p className="text-xs text-slate-500">
+              한 주제의 &lsquo;I Can Write&rsquo; 스티커 3개를 모두 모으면 배지를 받아요!
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -131,9 +142,12 @@ export default function StickerBookView({
         </div>
         <div className="md:col-span-9 space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-xl font-bold text-slate-900">
-              Next Dino Egg Hatching
-            </h2>
+            <div>
+              <h2 className="font-display text-xl font-bold text-slate-900">
+                Next Dino Egg Hatching
+              </h2>
+              <p className="text-sm font-semibold text-slate-500">다음 공룡 알 부화</p>
+            </div>
             <span className="font-mono tabular-nums text-sm font-bold text-emerald-800">
               {towardNextEgg} / 5 stickers
             </span>
@@ -162,16 +176,24 @@ export default function StickerBookView({
               ? 'Finish a writing to add your next star toward a new Dino Friend!'
               : `${remaining} more ${remaining === 1 ? 'sticker' : 'stickers'} until a new Dino Friend hatches!`}
           </p>
+          <p className="text-sm text-slate-500">
+            {remaining === 5
+              ? '글을 하나 끝내면 새 공룡 친구를 위한 별이 하나 생겨요!'
+              : `스티커 ${remaining}개만 더 모으면 새 공룡 친구가 태어나요!`}
+          </p>
         </div>
       </section>
 
       {/* Hatched Dino Friends */}
       <section className="bg-white border border-[#E2E8E1] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-emerald-700" />
-            <span>My Hatched Dino Friends</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-emerald-700" />
+              <span>My Hatched Dino Friends</span>
+            </h2>
+            <p className="text-sm font-semibold text-slate-500">태어난 내 공룡 친구들</p>
+          </div>
           <span className="font-mono tabular-nums text-sm font-semibold text-slate-500">
             {dinoFriends.length} hatched
           </span>
@@ -180,6 +202,9 @@ export default function StickerBookView({
         {dinoFriends.length === 0 ? (
           <p className="text-sm text-slate-600 bg-[#F8FAF7] border border-[#E2E8E1] rounded-xl p-4">
             No hatched dino friends yet. Collect 5 stickers to hatch your first egg!
+            <span className="block text-slate-500 mt-1">
+              아직 태어난 공룡 친구가 없어요. 스티커 5개를 모아 첫 알을 부화시켜요!
+            </span>
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
@@ -202,10 +227,13 @@ export default function StickerBookView({
       {/* Collected Stickers */}
       <section className="bg-white border border-[#E2E8E1] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-600" />
-            <span>All My Stickers</span>
-          </h2>
+          <div>
+            <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Award className="w-5 h-5 text-amber-600" />
+              <span>All My Stickers</span>
+            </h2>
+            <p className="text-sm font-semibold text-slate-500">내가 모은 스티커</p>
+          </div>
           <span className="font-mono tabular-nums text-sm font-semibold text-slate-500">
             {stickers.length} collected
           </span>
@@ -216,6 +244,7 @@ export default function StickerBookView({
             <p className="text-base font-medium text-slate-700">
               Your sticker book is ready for your first sticker!
             </p>
+            <p className="text-sm text-slate-500">첫 스티커를 기다리고 있어요!</p>
             <button
               type="button"
               onClick={onStartWriting}
@@ -246,18 +275,6 @@ export default function StickerBookView({
                     )}
                     {msgKo && <p className="text-xs text-slate-600">{msgKo}</p>}
                   </div>
-                  {msgEn && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        speakBilingualMessages([{ en: msgEn, ko: msgKo }], true)
-                      }
-                      className="mt-1 mx-auto min-h-[34px] px-3 py-1 rounded-lg bg-white hover:bg-sky-50 border border-[#E2E8E1] text-xs font-semibold text-sky-900 flex items-center gap-1"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>Listen</span>
-                    </button>
-                  )}
                 </div>
               );
             })}
@@ -271,9 +288,11 @@ export default function StickerBookView({
           <h2 className="font-display text-lg font-bold text-slate-900">
             Dino Stickers You Can Earn
           </h2>
+          <p className="text-sm font-semibold text-slate-500">받을 수 있는 공룡 스티커</p>
           <p className="text-xs text-slate-600">
             Every sticker celebrates your own trying and growth!
           </p>
+          <p className="text-xs text-slate-500">모든 스티커는 나의 노력과 성장을 축하해요!</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {Object.values(STICKER_CATALOG).map((def) => {

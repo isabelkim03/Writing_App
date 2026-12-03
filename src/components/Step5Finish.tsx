@@ -6,7 +6,6 @@ import { computeAfterDiffTokens, countWords } from '../utils/diffHelper';
 import {
   playStickerCelebrationSound,
   playTapSound,
-  speakBilingualMessages,
   speakText,
 } from '../utils/soundAndSpeech';
 import { TOPIC_BADGE_MAP } from '../utils/targetSentences';
@@ -197,18 +196,6 @@ export default function Step5Finish({
         selfCheck,
       });
       setSavedResult(result);
-      // Dino reads earned sticker messages aloud right after celebration chime
-      if (soundEnabled && result.earnedStickers.length > 0) {
-        setTimeout(() => {
-          speakBilingualMessages(
-            result.earnedStickers.map((s) => ({
-              en: s.messageEn || s.title,
-              ko: s.messageKo || '',
-            })),
-            true
-          );
-        }, 420);
-      }
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Could not save right now.');
     } finally {
