@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -28,6 +29,7 @@ import {
   isTopicTargetSentenceCorrect,
   isWritingOffTopic,
   normalizeBlankText,
+  registerEnglishWords,
   resolveTopicId,
   splitSentences,
 } from './src/utils/targetSentences.js';
@@ -50,6 +52,9 @@ import type {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// The word list package is plain JSON, which Node can only load through require().
+registerEnglishWords(createRequire(import.meta.url)('an-array-of-english-words') as string[]);
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';

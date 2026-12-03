@@ -1,4 +1,3 @@
-import englishWords from 'an-array-of-english-words';
 import type {
   DinoHintResponse,
   DinoLevel,
@@ -652,21 +651,30 @@ export const CURATED_GRADE3_WORDS = new Set([
   'dino',
 ]);
 
-// Full English dictionary loaded once from bundled package into a Set for O(1) lookups
-export const FULL_ENGLISH_DICTIONARY: Set<string> = (() => {
-  const dict = new Set<string>();
-  for (const w of englishWords) {
-    dict.add(w.toLowerCase());
-  }
+// Full English dictionary as a Set for O(1) lookups.
+// The word list (an-array-of-english-words, a JSON package) is passed in with
+// registerEnglishWords(): src/main.tsx does it in the browser and server.ts on the server,
+// because Node cannot import a JSON package the way Vite can.
+export const FULL_ENGLISH_DICTIONARY: Set<string> = new Set<string>();
+
+function finalizeDictionary(): void {
   for (const w of CURATED_GRADE3_WORDS) {
-    dict.add(w.toLowerCase());
+    FULL_ENGLISH_DICTIONARY.add(w.toLowerCase());
   }
   // Only "a" and "i" are valid single-letter English words (exclude stray letters like o/u/y)
-  dict.delete('o');
-  dict.delete('u');
-  dict.delete('y');
-  return dict;
-})();
+  FULL_ENGLISH_DICTIONARY.delete('o');
+  FULL_ENGLISH_DICTIONARY.delete('u');
+  FULL_ENGLISH_DICTIONARY.delete('y');
+}
+
+export function registerEnglishWords(words: readonly string[]): void {
+  for (const w of words) {
+    FULL_ENGLISH_DICTIONARY.add(w.toLowerCase());
+  }
+  finalizeDictionary();
+}
+
+finalizeDictionary();
 
 export const REAL_ENGLISH_WORDS = FULL_ENGLISH_DICTIONARY;
 
