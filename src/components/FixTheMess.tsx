@@ -97,28 +97,28 @@ export default function FixTheMess({ originalText, soundEnabled, onFirstCheck }:
 
   return (
     <div className="space-y-3 pt-1">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-display font-bold text-base text-slate-900">🌀 Oh no! Dino mixed up your sentences!</p>
-          <p className="text-sm text-slate-600">
-            Fix the word order and big letters. (단어 순서와 대문자를 고쳐 볼까요?)
-          </p>
-          <p className="text-sm font-semibold text-amber-800">
-            🌀 Fix it in one try for a bonus sticker! (한 번에 고치면 보너스 스티커!)
-          </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-0.5">
+          <p className="font-display font-bold text-base text-slate-900">Fix Dino&apos;s mixed-up sentences!</p>
+          <p className="text-sm text-slate-500">단어 순서와 대문자를 고쳐 봐요</p>
         </div>
         <button
           type="button"
           onClick={() => speakText(originalText, 'en-US', true, 0.8)}
-          className="min-h-[42px] px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 font-semibold text-sm flex items-center gap-1.5"
+          aria-label="Listen to my sentences"
+          title="Listen to my sentences"
+          className="shrink-0 min-h-[40px] px-3 rounded-xl bg-white hover:bg-sky-50 border border-[#E2E8E1] text-sky-900 font-semibold text-sm flex items-center gap-1.5"
         >
           <Volume2 className="w-4 h-4" />
-          <span>Listen to my sentences</span>
+          <span>Listen</span>
         </button>
       </div>
 
       <div className="space-y-1">
-        <p className="text-xs font-bold text-amber-900">🌀 Mixed-up sentences</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-bold text-amber-900">🌀 Mixed-up sentences</p>
+          <span className="text-xs font-semibold text-amber-800 bg-amber-100 rounded-full px-2.5 py-0.5">⭐ 한 번에 고치면 보너스 스티커</span>
+        </div>
         <p className="text-lg leading-relaxed text-slate-800 bg-amber-50 border-2 border-amber-300 rounded-xl px-4 py-3 font-medium">
           {messy}
         </p>
