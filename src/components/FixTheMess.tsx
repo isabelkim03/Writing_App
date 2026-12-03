@@ -5,6 +5,8 @@ import { playStickerCelebrationSound, playTapSound, speakText } from '../utils/s
 interface FixTheMessProps {
   originalText: string;
   soundEnabled: boolean;
+  /** Called once, on the first Check: true if everything was fixed on that first try. */
+  onFirstCheck?: (solvedFirstTry: boolean) => void;
 }
 
 function splitSentences(text: string): string[] {
@@ -67,11 +69,12 @@ function makeMessy(text: string): string {
   return result === normalize(text) ? result.toLowerCase() : result;
 }
 
-export default function FixTheMess({ originalText, soundEnabled }: FixTheMessProps) {
+export default function FixTheMess({ originalText, soundEnabled, onFirstCheck }: FixTheMessProps) {
   const messy = useMemo(() => makeMessy(originalText), [originalText]);
   const [attempt, setAttempt] = useState('');
   const [checkedOk, setCheckedOk] = useState<boolean[] | null>(null);
   const [solved, setSolved] = useState(false);
+  const [checkCount, setCheckCount] = useState(0);
 
   const targetSentences = useMemo(() => splitSentences(originalText).map(normalize), [originalText]);
 
@@ -80,6 +83,8 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
     const results = targetSentences.map((t, i) => tried[i] === t);
     const allOk = results.every(Boolean) && tried.length === targetSentences.length;
     setCheckedOk(results);
+    if (checkCount === 0) onFirstCheck?.(allOk);
+    setCheckCount((n) => n + 1);
     if (allOk) {
       setSolved(true);
       playStickerCelebrationSound(soundEnabled);
@@ -97,6 +102,9 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
           <p className="font-display font-bold text-base text-slate-900">🌀 Oh no! Dino mixed up your sentences!</p>
           <p className="text-sm text-slate-600">
             Fix the word order and big letters. (단어 순서와 대문자를 고쳐 볼까요?)
+          </p>
+          <p className="text-sm font-semibold text-amber-800">
+            🌀 Fix it in one try for a bonus sticker! (한 번에 고치면 보너스 스티커!)
           </p>
         </div>
         <button
@@ -135,6 +143,11 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
       {solved ? (
         <p className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 font-display font-bold text-base text-emerald-900">
           🎉 You fixed it! Your sentences are back! (다 고쳤어요!)
+          {checkCount === 1 && (
+            <span className="block text-sm text-emerald-800 mt-1">
+              🌀 In one try! You get a bonus sticker when you save! (한 번에 성공! 저장하면 보너스 스티커!)
+            </span>
+          )}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">

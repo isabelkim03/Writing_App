@@ -42,6 +42,7 @@ interface Step5FinishProps {
     changedChoice: string;
     changedNote: string;
     selfCheck: SelfCheckAnswers;
+    unscrambleFirstTry: boolean;
   }) => Promise<{
     earnedStickers: StickerItem[];
     hatchedFriend: DinoFriend | null;
@@ -140,6 +141,7 @@ export default function Step5Finish({
   onWriteAnother,
 }: Step5FinishProps) {
   const [changedChoices, setChangedChoices] = useState<string[]>([]);
+  const [unscrambleFirstTry, setUnscrambleFirstTry] = useState(false);
   const [selfCheck, setSelfCheck] = useState<SelfCheckAnswers>({
     bigLetter: null,
     periodEnd: null,
@@ -194,6 +196,7 @@ export default function Step5Finish({
         changedChoice: changedChoices.join(', '),
         changedNote: '',
         selfCheck,
+        unscrambleFirstTry,
       });
       setSavedResult(result);
     } catch (err) {
@@ -258,7 +261,7 @@ export default function Step5Finish({
               {afterWords} words
             </span>
           </div>
-          <FixTheMess originalText={finalText} soundEnabled={soundEnabled} />
+          <FixTheMess originalText={finalText} soundEnabled={soundEnabled} onFirstCheck={setUnscrambleFirstTry} />
         </section>
       ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -310,6 +313,12 @@ export default function Step5Finish({
           )}
         </section>
       </div>
+      )}
+
+      {draftChanged && (
+        <section className="bg-white border border-amber-300 rounded-2xl p-4">
+          <FixTheMess originalText={finalText} soundEnabled={soundEnabled} onFirstCheck={setUnscrambleFirstTry} />
+        </section>
       )}
 
       {/* Coach Dino prompt when leftover problems remain */}

@@ -983,6 +983,15 @@ export const STICKER_CATALOG: Record<StickerCode, StickerDefinition> = {
     kind: 'effort',
     ruleLabel: 'Put all 3 sentences in order in Mix-Up Game',
   },
+  unscramble_first_try: {
+    code: 'unscramble_first_try',
+    emoji: '🌀',
+    title: 'I Fixed It in One Try!',
+    messageEn: 'You fixed the mix-up in one try!',
+    messageKo: '섞인 문장을 한 번에 고쳤어요!',
+    kind: 'effort',
+    ruleLabel: 'Bonus: fixed the mixed-up sentences on the first Check',
+  },
 };
 
 export interface TopicBadgeInfo {

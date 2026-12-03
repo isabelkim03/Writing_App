@@ -467,6 +467,7 @@ export default function App() {
     changedChoice: string;
     changedNote: string;
     selfCheck: SelfCheckAnswers;
+    unscrambleFirstTry: boolean;
   }) => {
     if (!session?.token) {
       throw new Error('Please sign in first.');
@@ -495,6 +496,7 @@ export default function App() {
         changedChoice: payload.changedChoice,
         changedNote: payload.changedNote,
         selfCheck: payload.selfCheck,
+        unscrambleFirstTry: payload.unscrambleFirstTry,
         basketWords,
         mixupDone,
         mixupTries,

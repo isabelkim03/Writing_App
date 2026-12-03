@@ -290,9 +290,11 @@ export default function StickerBookView({
           </h2>
           <p className="text-sm font-semibold text-slate-500">받을 수 있는 공룡 스티커</p>
           <p className="text-xs text-slate-600">
-            Every sticker celebrates your own trying and growth!
+            Every writing gives you 2 surprise stickers. Fix the mixed-up sentences in one try for a bonus sticker!
           </p>
-          <p className="text-xs text-slate-500">모든 스티커는 나의 노력과 성장을 축하해요!</p>
+          <p className="text-xs text-slate-500">
+            글을 끝낼 때마다 깜짝 스티커 2개를 받아요. 섞인 문장을 한 번에 고치면 보너스 스티커를 하나 더 받아요!
+          </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {Object.values(STICKER_CATALOG).map((def) => {
@@ -313,7 +315,8 @@ export default function StickerBookView({
                   <p className="font-display font-bold text-sm text-slate-900 truncate">
                     {def.emoji} {def.title}
                   </p>
-                  <p className="text-xs text-slate-600">{def.ruleLabel}</p>
+                  <p className="text-xs text-slate-600">{def.messageEn}</p>
+                  <p className="text-xs text-slate-500">{def.messageKo}</p>
                 </div>
               </div>
             );

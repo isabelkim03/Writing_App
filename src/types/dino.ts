@@ -92,7 +92,8 @@ export type StickerCode =
   | 'can_toy_i_have_a'
   | 'can_toy_it_is'
   | 'can_toy_i_play_with_it'
-  | 'mixup_order';
+  | 'mixup_order'
+  | 'unscramble_first_try';
 
 export interface StickerItem {
   id: string;

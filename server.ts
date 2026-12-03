@@ -1994,6 +1994,7 @@ export function createApp(): express.Express {
       ? body.basketWords.slice(0, 20).map((w: unknown) => String(w).slice(0, 32))
       : [];
     const mixupDone = Boolean(body.mixupDone);
+    const unscrambleFirstTry = Boolean(body.unscrambleFirstTry);
     const mixupTries = Math.max(0, Math.min(200, Number(body.mixupTries ?? 0)));
     const mixupHintsUsed = Math.max(0, Math.min(200, Number(body.mixupHintsUsed ?? 0)));
     const mixupHintTypes: MixUpHintCounts = {
@@ -2087,37 +2088,24 @@ export function createApp(): express.Express {
 
     const earnedStickers: StickerItem[] = [];
 
-    // 1. 🦕✏️ "I Finished My Writing!" — every finished writing
-    earnedStickers.push(makeSticker('finished'));
-
-    // 2. 🔍 "I Found It Myself!" — fixed a glowing spot after Hint 1 or 2
-    if (fixedAfterHint1Or2) {
-      earnedStickers.push(makeSticker('found_myself'));
+    // Every finished writing earns 2 random stickers (no matter how many hints were used):
+    // picked from the general stickers plus the "I Can Write" stickers of this topic.
+    const randomPool = (Object.keys(STICKER_CATALOG) as StickerCode[]).filter((code) => {
+      if (code === 'unscramble_first_try') return false;
+      const def = STICKER_CATALOG[code];
+      return !def.topicId || def.topicId === resolvedTopic;
+    });
+    for (let i = randomPool.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(i + 1);
+      [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
+    }
+    for (const code of randomPool.slice(0, 2)) {
+      earnedStickers.push(makeSticker(code));
     }
 
-    // 3. 💪 "I Didn't Give Up!" — kept trying through Hint 3
-    if (reachedHint3) {
-      earnedStickers.push(makeSticker('didnt_give_up'));
-    }
-
-    // 4-6. First time writing ① / ② / ③ correctly for this topic
-    for (const st of topicEval.statuses) {
-      if (st.correct && !existingStickerCodes.has(st.stickerCode)) {
-        earnedStickers.push(makeSticker(st.stickerCode));
-      }
-    }
-
-    // 7. 📈 "My Writing Grew!" — more target sentences correct than last time
-    if (
-      lastSameTopicOrAny &&
-      correctTargetsCount > (lastSameTopicOrAny.correctTargetsCount ?? 0)
-    ) {
-      earnedStickers.push(makeSticker('writing_grew'));
-    }
-
-    // 8. 🔀 "I Can Put Words in Order!" — completed all 3 sentences in Mix-Up Game
-    if (mixupDone) {
-      earnedStickers.push(makeSticker('mixup_order'));
+    // Bonus 3rd sticker: fixed the mixed-up sentences on the first Check in Step 4
+    if (unscrambleFirstTry) {
+      earnedStickers.push(makeSticker('unscramble_first_try'));
     }
 
     const prevCount = profile.stickers.length;

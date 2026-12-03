@@ -117,6 +117,13 @@ export function CuteDinoStickerArt({
             <text x="9" y="13" textAnchor="middle" fontSize="11">🔀</text>
           </g>
         );
+      case 'unscramble_first_try':
+        return (
+          <g transform="translate(45, 24)">
+            <circle cx="9" cy="9" r="9" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+            <text x="9" y="13" textAnchor="middle" fontSize="11">🌀</text>
+          </g>
+        );
       default:
         return (
           <text x="52" y="34" fontSize="14">
