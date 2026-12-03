@@ -211,7 +211,7 @@ export default function Step5Finish({
         <div>
           <p className="text-sm font-semibold text-emerald-700">Step 4 · Finish &amp; Celebrate</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-            Look how your writing grew!
+            Check &amp; Fix!
           </h1>
         </div>
         <div className="px-4 py-2 rounded-xl bg-white border border-[#E2E8E1] text-sm font-semibold text-slate-800">
