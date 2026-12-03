@@ -11,7 +11,6 @@ import {
 } from '../utils/soundAndSpeech';
 import { TOPIC_BADGE_MAP } from '../utils/targetSentences';
 import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
-import FinishPractice from './FinishPractice';
 import FixTheMess from './FixTheMess';
 import type {
   DinoFriend,
@@ -550,9 +549,6 @@ export default function Step5Finish({
               ))}
             </section>
           </div>
-
-          {/* New: practice the target frames with new words, then free writing */}
-          <FinishPractice topic={topic} finalText={finalText} soundEnabled={soundEnabled} />
 
           {/* See Dino's Sample (ONLY available at Step 5!) + Save */}
           <section className="bg-white border border-[#E2E8E1] rounded-2xl p-5 space-y-4">
