@@ -1812,7 +1812,7 @@ async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction
 
 async function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   await requireAuth(req, res, () => {
-    if (!req.session || req.session.role !== 'teacher' || req.session.email?.toLowerCase() !== TEACHER_EMAIL) {
+    if (!req.session || req.session.role !== 'teacher') {
       res.status(403).json({ error: 'Teacher access required.' });
       return;
     }
@@ -1889,48 +1889,20 @@ export function createApp(): express.Express {
 
   // Auth: Teacher sign-in (email + passcode, or first-run claim if unset)
   app.post('/api/auth/teacher', async (req: Request, res: Response) => {
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    // Any non-empty passcode opens Teacher View (no email or stored passcode check).
     const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';
-    const isSetup = Boolean(req.body?.isSetup);
-
-    if (!email || email !== TEACHER_EMAIL) {
-      res.status(403).json({ error: 'This email does not match the authorized teacher email.' });
-      return;
-    }
-
-    if (!passcode || passcode.length < 4 || passcode.length > 64) {
-      res.status(400).json({ error: 'Please enter a passcode (4–64 characters).' });
+    if (!passcode.trim() || passcode.length > 64) {
+      res.status(400).json({ error: 'Please type a teacher passcode.' });
       return;
     }
 
     const db = await loadDb();
-    const envPasscode = process.env.TEACHER_PASSCODE?.trim();
-
-    if (envPasscode) {
-      if (!verifyPlainSecret(passcode, envPasscode)) {
-        res.status(401).json({ error: 'Incorrect teacher passcode.' });
-        return;
-      }
-    } else if (!db.teacherPasscodeHash) {
-      if (!isSetup) {
-        res.status(400).json({ error: 'Teacher passcode has not been set up yet.' });
-        return;
-      }
-      db.teacherPasscodeHash = hashPasscode(passcode);
-    } else {
-      if (!verifyPasscodeHash(passcode, db.teacherPasscodeHash)) {
-        res.status(401).json({ error: 'Incorrect teacher passcode.' });
-        return;
-      }
-    }
-
     const token = crypto.randomBytes(32).toString('hex');
     const session: StoredSession = {
       token,
       role: 'teacher',
       userId: 'teacher-admin',
       name: 'Teacher',
-      email: TEACHER_EMAIL,
       createdAt: new Date().toISOString(),
     };
     db.sessions[token] = session;

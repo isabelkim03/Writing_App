@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Check, Award, BookOpen, Play, ShieldAlert, LogIn, LogOut, UserCheck, ShieldCheck, X } from 'lucide-react';
 import { ASSETS, LEVEL_INFO, TOPICS } from '../data/topics';
 import type { DinoLevel, StudentProfile, TopicConfig, UserSession } from '../types/dino';
@@ -34,23 +34,7 @@ export default function StartScreen({
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [showTeacherModal, setShowTeacherModal] = useState(false);
-  const [teacherEmail, setTeacherEmail] = useState('');
   const [teacherPasscode, setTeacherPasscode] = useState('');
-  const [teacherPasscodeClaimed, setTeacherPasscodeClaimed] = useState(true);
-  const [teacherEmailHint, setTeacherEmailHint] = useState('');
-
-  useEffect(() => {
-    if (!showTeacherModal) return;
-    fetch('/api/auth/teacher-status')
-      .then((r) => r.json())
-      .then((data) => {
-        setTeacherPasscodeClaimed(Boolean(data.passcodeClaimed));
-        setTeacherEmailHint(data.teacherEmailMasked || '');
-      })
-      .catch(() => {
-        // Ignore status load errors
-      });
-  }, [showTeacherModal]);
 
   const currentLevel: DinoLevel = profile?.currentLevel ?? 1;
   const levelMeta = LEVEL_INFO[currentLevel];
@@ -86,7 +70,7 @@ export default function StartScreen({
     setAuthError('');
     setAuthBusy(true);
     try {
-      await onTeacherLogin(teacherEmail.trim(), teacherPasscode, !teacherPasscodeClaimed);
+      await onTeacherLogin('', teacherPasscode, true);
       setShowTeacherModal(false);
       setTeacherPasscode('');
     } catch (err) {
@@ -132,7 +116,7 @@ export default function StartScreen({
                   </div>
                   <div>
                     <p className="font-bold text-slate-900">
-                      {session.role === 'teacher' ? `Teacher (${session.email})` : `Hi, ${session.name}!`}
+                      {session.role === 'teacher' ? 'Teacher' : `Hi, ${session.name}!`}
                     </p>
                     <p className="text-xs text-slate-600">
                       {session.role === 'teacher'
@@ -352,36 +336,18 @@ export default function StartScreen({
             </div>
 
             <p className="text-sm text-slate-600">
-              {teacherPasscodeClaimed
-                ? `Sign in with the authorized teacher email (${teacherEmailHint || 'instructor email'}) to view read-only student records.`
-                : `First-run setup: enter the authorized teacher email (${teacherEmailHint}) and choose a passcode for Teacher View.`}
+              Create any teacher passcode to open the read-only Teacher View.
             </p>
 
             <form onSubmit={handleTeacherSubmit} className="space-y-3">
               <div>
-                <label htmlFor="teacher-email" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Teacher Email
-                </label>
-                <input
-                  id="teacher-email"
-                  type="email"
-                  required
-                  value={teacherEmail}
-                  onChange={(e) => setTeacherEmail(e.target.value)}
-                  placeholder="teacher@school.edu"
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8E1] text-base focus:outline-2 focus:outline-emerald-600"
-                />
-              </div>
-
-              <div>
                 <label htmlFor="teacher-pass" className="block text-xs font-semibold text-slate-700 mb-1">
-                  {teacherPasscodeClaimed ? 'Teacher Passcode' : 'Create Teacher Passcode (min 4 chars)'}
+                  Create Teacher Passcode
                 </label>
                 <input
                   id="teacher-pass"
                   type="password"
                   required
-                  minLength={4}
                   value={teacherPasscode}
                   onChange={(e) => setTeacherPasscode(e.target.value)}
                   placeholder="••••••"
@@ -396,7 +362,7 @@ export default function StartScreen({
                 disabled={authBusy}
                 className="w-full min-h-[50px] rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-semibold text-base transition-colors"
               >
-                {teacherPasscodeClaimed ? 'Sign In to Teacher View' : 'Set Passcode & Sign In'}
+                Sign In to Teacher View
               </button>
             </form>
           </div>
