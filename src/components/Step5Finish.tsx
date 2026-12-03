@@ -187,14 +187,6 @@ export default function Step5Finish({
     }
   };
 
-  const handleReadStickersAloud = (stickersToRead: StickerItem[]) => {
-    const items = stickersToRead.map((s) => ({
-      en: s.messageEn || s.title,
-      ko: s.messageKo || '',
-    }));
-    speakBilingualMessages(items, true);
-  };
-
   const handleSave = async () => {
     setSaveError('');
     setSaving(true);
@@ -381,14 +373,6 @@ export default function Step5Finish({
               🎉 You Earned {savedResult.earnedStickers.length}{' '}
               {savedResult.earnedStickers.length === 1 ? 'Sticker' : 'Stickers'}!
             </h2>
-            <button
-              type="button"
-              onClick={() => handleReadStickersAloud(savedResult.earnedStickers)}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm flex items-center gap-1.5 transition-colors"
-            >
-              <Volume2 className="w-4 h-4" />
-              <span>Dino Read Stickers 🔊</span>
-            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
