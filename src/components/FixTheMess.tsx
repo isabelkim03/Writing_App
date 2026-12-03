@@ -72,7 +72,7 @@ function makeMessy(text: string): string {
 
 export default function FixTheMess({ originalText, soundEnabled }: FixTheMessProps) {
   const messy = useMemo(() => makeMessy(originalText), [originalText]);
-  const [attempt, setAttempt] = useState(messy);
+  const [attempt, setAttempt] = useState('');
   const [checkedOk, setCheckedOk] = useState<boolean[] | null>(null);
   const [solved, setSolved] = useState(false);
 
@@ -112,7 +112,16 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
         </button>
       </div>
 
+      <div className="space-y-1">
+        <p className="text-xs font-bold text-amber-900">🌀 Mixed-up sentences</p>
+        <p className="text-lg leading-relaxed text-slate-800 bg-amber-50 border-2 border-amber-300 rounded-xl px-4 py-3 font-medium">
+          {messy}
+        </p>
+      </div>
+
+      <p className="text-xs font-bold text-emerald-900">✏️ Write the fixed sentences here</p>
       <textarea
+        placeholder="Write here! (여기에 고쳐서 써 봐요!)"
         value={attempt}
         onChange={(e) => {
           setAttempt(e.target.value);
@@ -142,12 +151,12 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
           <button
             type="button"
             onClick={() => {
-              setAttempt(messy);
+              setAttempt('');
               setCheckedOk(null);
             }}
             className="min-h-[46px] px-4 py-2 rounded-xl bg-white border border-[#E2E8E1] text-slate-700 font-semibold text-sm"
           >
-            Start again
+            Clear
           </button>
           {checkedOk && (
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
