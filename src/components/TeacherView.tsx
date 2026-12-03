@@ -49,7 +49,7 @@ export default function TeacherView({ session, onBackHome }: TeacherViewProps) {
         <div>
           <p className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
-            <span>Read-Only Teacher Records ({session.email})</span>
+            <span>Read-Only Teacher Records</span>
           </p>
           <h1 className="font-display text-3xl font-bold text-slate-900">Teacher View</h1>
           <p className="text-sm text-slate-600 mt-1">
