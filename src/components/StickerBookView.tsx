@@ -1,8 +1,8 @@
-import { ArrowLeft, Award, Check, Sparkles } from 'lucide-react';
+import { ArrowLeft, Award, Sparkles } from 'lucide-react';
 import { ASSETS } from '../data/topics';
-import { STICKER_CATALOG, TOPIC_BADGE_MAP } from '../utils/targetSentences';
-import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
-import type { StickerCode, StudentProfile, TopicId, UserSession } from '../types/dino';
+import { STICKER_CATALOG } from '../utils/targetSentences';
+import { CuteDinoStickerArt } from './CuteDinoStickerArt';
+import type { StickerCode, StudentProfile, UserSession } from '../types/dino';
 
 interface StickerBookViewProps {
   session: UserSession | null;
@@ -10,8 +10,6 @@ interface StickerBookViewProps {
   onBackHome: () => void;
   onStartWriting: () => void;
 }
-
-const TOPIC_ORDER: TopicId[] = ['favorite-animal', 'favorite-food', 'favorite-toy'];
 
 export default function StickerBookView({
   session,
@@ -53,80 +51,6 @@ export default function StickerBookView({
           <span>Back Home</span>
         </button>
       </div>
-
-      {/* 3 Topic Writer Badges (🐶 Animal Writer / 🍓 Food Writer / 🧸 Toy Writer 🏅) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="font-display text-xl font-bold text-slate-900">
-              🏅 Topic Writer Badges
-            </h2>
-            <p className="text-sm font-semibold text-slate-500">주제 작가 배지</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-slate-600">
-              Collect all three &ldquo;I Can Write&rdquo; stickers in a topic to earn its badge!
-            </p>
-            <p className="text-xs text-slate-500">
-              한 주제의 &lsquo;I Can Write&rsquo; 스티커 3개를 모두 모으면 배지를 받아요!
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {TOPIC_ORDER.map((topicId) => {
-            const badge = TOPIC_BADGE_MAP[topicId];
-            const unlockedCount = badge.stickerCodes.filter((c) => collectedCodes.has(c)).length;
-            const hasBadge = unlockedCount === 3;
-
-            if (hasBadge) {
-              return <TopicWriterBadgeCard key={topicId} badge={badge} />;
-            }
-
-            return (
-              <div
-                key={topicId}
-                className="bg-white border border-[#E2E8E1] rounded-2xl p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display font-bold text-base text-slate-900">
-                    {badge.emoji} {badge.badgeName} 🏅
-                  </p>
-                  <span className="font-mono tabular-nums text-xs font-bold text-emerald-800">
-                    {unlockedCount} / 3
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {badge.stickerCodes.map((code) => {
-                    const def = STICKER_CATALOG[code];
-                    const unlocked = collectedCodes.has(code);
-                    return (
-                      <div
-                        key={code}
-                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
-                          unlocked
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                            : 'bg-[#F8FAF7] border-dashed border-slate-300 text-slate-500'
-                        }`}
-                      >
-                        <span className="font-display font-bold text-xs sm:text-sm truncate">
-                          {def.emoji} {def.title}
-                        </span>
-                        {unlocked && (
-                          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                            <Check className="w-3 h-3 stroke-[3]" />
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
 
       {/* Dino Egg Hatching Progress */}
       <section className="bg-white border border-[#E2E8E1] rounded-2xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">

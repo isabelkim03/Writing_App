@@ -8,8 +8,7 @@ import {
   playTapSound,
   speakText,
 } from '../utils/soundAndSpeech';
-import { TOPIC_BADGE_MAP } from '../utils/targetSentences';
-import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
+import { CuteDinoStickerArt } from './CuteDinoStickerArt';
 import FixTheMess from './FixTheMess';
 import type {
   DinoFriend,
@@ -394,15 +393,6 @@ export default function Step5Finish({
               </motion.div>
             ))}
           </div>
-
-          {(savedResult.justCompletedTopicBadge || savedResult.hasTopicBadge) && (
-            <div className="max-w-2xl mx-auto">
-              <TopicWriterBadgeCard
-                badge={TOPIC_BADGE_MAP[topic.id]}
-                isNew={savedResult.justCompletedTopicBadge}
-              />
-            </div>
-          )}
 
           {savedResult.hatchedFriend && (
             <div className="bg-white border border-emerald-300 rounded-2xl p-4 max-w-md mx-auto flex items-center gap-4 text-left">
