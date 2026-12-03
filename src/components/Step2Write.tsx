@@ -355,6 +355,24 @@ export default function Step2Write({
                       }`}
                     />
                     <span className="text-lg font-semibold text-slate-900">{frame.suffix}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const word = (frameSlots[idx] || '').trim();
+                        const sentence = [frame.prefix, word, frame.suffix]
+                          .map((part) => (part || '').trim())
+                          .filter(Boolean)
+                          .join(' ')
+                          .replace(/\s+([.!?,])/g, '$1');
+                        speakText(sentence, 'en-US', true, 0.8);
+                      }}
+                      aria-label={`Listen to sentence ${idx + 1}`}
+                      title="Listen"
+                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full bg-white border border-[#E2E8E1] hover:bg-emerald-50 text-xl leading-none"
+                    >
+                      🔊
+                    </button>
                     {isStrictRow && (
                       <span
                         aria-label={`Sentence ${idx + 1} exact match`}
