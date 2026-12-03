@@ -11,6 +11,7 @@ import {
 } from '../utils/soundAndSpeech';
 import { TOPIC_BADGE_MAP } from '../utils/targetSentences';
 import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
+import FinishPractice from './FinishPractice';
 import type {
   DinoFriend,
   DinoLevel,
@@ -171,6 +172,9 @@ export default function Step5Finish({
 
   const beforeWords = countWords(firstDraft);
   const afterWords = countWords(finalText);
+  const draftChanged =
+    firstDraft.trim().replace(/\s+/g, ' ') !== finalText.trim().replace(/\s+/g, ' ');
+  const afterDiffTokens = computeAfterDiffTokens(firstDraft, finalText);
   const hasLeftovers = !reviewLoading && leftoverProblems.length > 0;
 
   const handleTapSampleChange = (idx: number) => {
@@ -265,33 +269,59 @@ export default function Step5Finish({
         </div>
       </div>
 
-      {/* Before / After Side-by-Side Cards (normal flowing sentences) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section className="bg-white border border-[#E2E8E1] rounded-2xl p-5 space-y-3">
+      {/* My writing summary: compact Before / After when the text changed, one card when it did not */}
+      {!draftChanged ? (
+        <section className="bg-white border border-emerald-300 rounded-2xl p-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display font-bold text-base text-emerald-900">
+              ⭐ Your first draft was already great!
+            </h2>
+            <span className="font-mono tabular-nums text-sm font-bold text-emerald-800">
+              {afterWords} words
+            </span>
+          </div>
+          <p className="text-base leading-relaxed text-slate-900 bg-emerald-50/50 border border-emerald-200 rounded-xl px-4 py-3 whitespace-pre-wrap">
+            {hasLeftovers
+              ? renderNormalTextWithLeftoverGlow(finalText, leftoverProblems)
+              : finalText}
+          </p>
+        </section>
+      ) : (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className="bg-white border border-[#E2E8E1] rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-lg text-slate-700">Before (First Draft)</h2>
+            <h2 className="font-display font-bold text-base text-slate-700">Before (First Draft)</h2>
             <span className="font-mono tabular-nums text-sm font-semibold text-slate-500">
               {beforeWords} words
             </span>
           </div>
-          <p className="text-lg leading-relaxed text-slate-700 bg-[#F8FAF7] border border-[#E2E8E1] rounded-xl p-4 whitespace-pre-wrap">
+          <p className="text-base leading-relaxed text-slate-700 bg-[#F8FAF7] border border-[#E2E8E1] rounded-xl px-4 py-3 whitespace-pre-wrap">
             {firstDraft}
           </p>
         </section>
 
-        <section className="bg-white border border-emerald-300 rounded-2xl p-5 space-y-3">
+        <section className="bg-white border border-emerald-300 rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-lg text-emerald-900">
+            <h2 className="font-display font-bold text-base text-emerald-900">
               After (My Final Text)
             </h2>
             <span className="font-mono tabular-nums text-sm font-bold text-emerald-800">
               {beforeWords} → {afterWords} words
             </span>
           </div>
-          <p className="text-lg leading-relaxed text-slate-900 bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 whitespace-pre-wrap">
+          <p className="text-base leading-relaxed text-slate-900 bg-emerald-50/50 border border-emerald-200 rounded-xl px-4 py-3 whitespace-pre-wrap">
             {hasLeftovers
               ? renderNormalTextWithLeftoverGlow(finalText, leftoverProblems)
-              : finalText}
+              : afterDiffTokens.map((tok, idx) => (
+                  <Fragment key={idx}>
+                    {tok.changed ? (
+                      <mark className="bg-emerald-200 text-emerald-950 font-bold rounded px-0.5">{tok.text}</mark>
+                    ) : (
+                      tok.text
+                    )}
+                    {idx < afterDiffTokens.length - 1 ? ' ' : ''}
+                  </Fragment>
+                ))}
           </p>
           {fixedCount > 0 && (
             <p className="text-xs font-bold text-emerald-800">
@@ -306,6 +336,7 @@ export default function Step5Finish({
           )}
         </section>
       </div>
+      )}
 
       {/* Coach Dino prompt when leftover problems remain */}
       {hasLeftovers && (
@@ -532,6 +563,9 @@ export default function Step5Finish({
               ))}
             </section>
           </div>
+
+          {/* New: practice the target frames with new words, then free writing */}
+          <FinishPractice topic={topic} finalText={finalText} soundEnabled={soundEnabled} />
 
           {/* See Dino's Sample (ONLY available at Step 5!) + Save */}
           <section className="bg-white border border-[#E2E8E1] rounded-2xl p-5 space-y-4">
