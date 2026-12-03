@@ -12,6 +12,7 @@ import {
 import { TOPIC_BADGE_MAP } from '../utils/targetSentences';
 import { CuteDinoStickerArt, TopicWriterBadgeCard } from './CuteDinoStickerArt';
 import FinishPractice from './FinishPractice';
+import FixTheMess from './FixTheMess';
 import type {
   DinoFriend,
   DinoLevel,
@@ -274,17 +275,13 @@ export default function Step5Finish({
         <section className="bg-white border border-emerald-300 rounded-2xl p-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display font-bold text-base text-emerald-900">
-              ⭐ Your first draft was already great!
+              ⭐ Your first draft was awesome!
             </h2>
             <span className="font-mono tabular-nums text-sm font-bold text-emerald-800">
               {afterWords} words
             </span>
           </div>
-          <p className="text-base leading-relaxed text-slate-900 bg-emerald-50/50 border border-emerald-200 rounded-xl px-4 py-3 whitespace-pre-wrap">
-            {hasLeftovers
-              ? renderNormalTextWithLeftoverGlow(finalText, leftoverProblems)
-              : finalText}
-          </p>
+          <FixTheMess originalText={finalText} soundEnabled={soundEnabled} />
         </section>
       ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
