@@ -45,10 +45,11 @@ function messUpWord(word: string, rand: () => number): string {
   return lower.slice(0, pos) + lower.charAt(pos).toUpperCase() + lower.slice(pos + 1);
 }
 
-// Shuffle the words inside each sentence, mix up capital letters and move the period.
+// Shuffle the words inside each sentence and mix up capital letters (periods stay in place).
 function makeMessy(text: string): string {
   const rand = seededRandom(text);
   const messySentences = splitSentences(text).map((sentence) => {
+    const endMark = (sentence.match(/[.!?]+$/) || ['.'])[0];
     const words = sentence.replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean);
     const shuffled = [...words];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -59,12 +60,8 @@ function makeMessy(text: string): string {
       shuffled.push(shuffled.shift() as string);
     }
     const messed = shuffled.map((w) => messUpWord(w, rand));
-    // Put the period after a word in the middle instead of at the end
-    if (messed.length > 1) {
-      const at = Math.floor(rand() * (messed.length - 1));
-      messed[at] = `${messed[at]}.`;
-    }
-    return messed.join(' ');
+    // Keep the period at the end of each sentence so only order and capitals change
+    return `${messed.join(' ')}${endMark}`;
   });
   const result = messySentences.join(' ');
   return result === normalize(text) ? result.toLowerCase() : result;
@@ -99,7 +96,7 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
         <div>
           <p className="font-display font-bold text-base text-slate-900">🌀 Oh no! Dino mixed up your sentences!</p>
           <p className="text-sm text-slate-600">
-            Fix the word order, big letters, and periods. (순서, 대문자, 마침표를 고쳐 볼까요?)
+            Fix the word order and big letters. (단어 순서와 대문자를 고쳐 볼까요?)
           </p>
         </div>
         <button
@@ -172,7 +169,7 @@ export default function FixTheMess({ originalText, soundEnabled }: FixTheMessPro
               ))}
               {firstMissIndex >= 0 && (
                 <span className="text-amber-950">
-                  Look at sentence {firstMissIndex + 1}! Big letter? Period? Word order? 🦕
+                  Look at sentence {firstMissIndex + 1}! Big letter? Word order? 🦕
                 </span>
               )}
             </div>
