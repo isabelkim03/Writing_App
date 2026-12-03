@@ -6,9 +6,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import { createServer as createViteServer } from 'vite';
-import { checkPrivacy, checkStrangeSymbols } from './src/utils/privacyCheck.ts';
-import { DINO_FRIEND_POOL } from './src/data/topics.ts';
+import { checkPrivacy, checkStrangeSymbols } from './src/utils/privacyCheck.js';
+import { DINO_FRIEND_POOL } from './src/data/topics.js';
 import {
   ACTION_WORDS,
   ADJECTIVE_WORDS,
@@ -31,7 +30,7 @@ import {
   normalizeBlankText,
   resolveTopicId,
   splitSentences,
-} from './src/utils/targetSentences.ts';
+} from './src/utils/targetSentences.js';
 import type {
   DinoFriend,
   DinoHintResponse,
@@ -47,17 +46,28 @@ import type {
   TargetSentenceId,
   TopicId,
   WritingRecord,
-} from './src/types/dino.ts';
+} from './src/types/dino.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
-const TEACHER_EMAIL = (process.env.TEACHER_EMAIL || 'soyeonk03@gmail.com').trim().toLowerCase();
+// Set TEACHER_EMAIL in the environment (Vercel → Settings → Environment Variables).
+const TEACHER_EMAIL = (process.env.TEACHER_EMAIL || '').trim().toLowerCase();
 
-const DATA_DIR = path.resolve(__dirname, '.data');
+// Storage: Upstash Redis when configured (Vercel), otherwise a local JSON file (local dev).
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL ? '/tmp/.data' : path.resolve(__dirname, '.data');
 const DB_PATH = path.resolve(DATA_DIR, 'dinowrite-db.json');
+const REDIS_URL = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').replace(/\/+$/, '');
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+const REDIS_KEY = 'dinowrite-db';
+const USE_REDIS = Boolean(REDIS_URL && REDIS_TOKEN);
+
+if (IS_VERCEL && !USE_REDIS) {
+  console.warn('[storage] Redis is not configured. Data is kept in /tmp and will be lost.');
+}
 
 interface StoredSession {
   token: string;
@@ -75,44 +85,67 @@ interface DatabaseSchema {
   sessions: Record<string, StoredSession>;
 }
 
+function emptyDb(): DatabaseSchema {
+  return { teacherPasscodeHash: null, students: {}, records: [], sessions: {} };
+}
+
+function normalizeDb(parsed: Partial<DatabaseSchema> | null | undefined): DatabaseSchema {
+  if (!parsed) return emptyDb();
+  return {
+    teacherPasscodeHash: parsed.teacherPasscodeHash ?? null,
+    students: parsed.students ?? {},
+    records: Array.isArray(parsed.records) ? parsed.records : [],
+    sessions: parsed.sessions ?? {},
+  };
+}
+
+async function redisCommand(command: string[]): Promise<unknown> {
+  const res = await fetch(REDIS_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(command),
+  });
+  const data = (await res.json()) as { result?: unknown; error?: string };
+  if (!res.ok || data.error) {
+    throw new Error(`Redis error: ${data.error || res.status}`);
+  }
+  return data.result;
+}
+
 function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 }
 
-function loadDb(): DatabaseSchema {
+async function loadDb(): Promise<DatabaseSchema> {
+  if (USE_REDIS) {
+    const raw = await redisCommand(['GET', REDIS_KEY]);
+    if (typeof raw !== 'string' || !raw) return emptyDb();
+    try {
+      return normalizeDb(JSON.parse(raw) as Partial<DatabaseSchema>);
+    } catch {
+      return emptyDb();
+    }
+  }
   ensureDataDir();
   if (!fs.existsSync(DB_PATH)) {
-    const initial: DatabaseSchema = {
-      teacherPasscodeHash: null,
-      students: {},
-      records: [],
-      sessions: {},
-    };
+    const initial = emptyDb();
     fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf8');
     return initial;
   }
   try {
-    const raw = fs.readFileSync(DB_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<DatabaseSchema>;
-    return {
-      teacherPasscodeHash: parsed.teacherPasscodeHash ?? null,
-      students: parsed.students ?? {},
-      records: Array.isArray(parsed.records) ? parsed.records : [],
-      sessions: parsed.sessions ?? {},
-    };
+    return normalizeDb(JSON.parse(fs.readFileSync(DB_PATH, 'utf8')) as Partial<DatabaseSchema>);
   } catch {
-    return {
-      teacherPasscodeHash: null,
-      students: {},
-      records: [],
-      sessions: {},
-    };
+    return emptyDb();
   }
 }
 
-function saveDb(db: DatabaseSchema): void {
+async function saveDb(db: DatabaseSchema): Promise<void> {
+  if (USE_REDIS) {
+    await redisCommand(['SET', REDIS_KEY, JSON.stringify(db)]);
+    return;
+  }
   ensureDataDir();
   const tmpPath = path.resolve(DATA_DIR, `dinowrite-db.${process.pid}.tmp`);
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
@@ -1755,14 +1788,14 @@ interface AuthedRequest extends Request {
   session?: StoredSession;
 }
 
-function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   if (!token) {
     res.status(401).json({ error: 'Please sign in first.' });
     return;
   }
-  const db = loadDb();
+  const db = await loadDb();
   const session = db.sessions[token];
   if (!session) {
     res.status(401).json({ error: 'Session expired. Please sign in again.' });
@@ -1772,8 +1805,8 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): voi
   next();
 }
 
-function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction): void {
-  requireAuth(req, res, () => {
+async function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
+  await requireAuth(req, res, () => {
     if (!req.session || req.session.role !== 'teacher' || req.session.email?.toLowerCase() !== TEACHER_EMAIL) {
       res.status(403).json({ error: 'Teacher access required.' });
       return;
@@ -1782,19 +1815,31 @@ function requireTeacher(req: AuthedRequest, res: Response, next: NextFunction): 
   });
 }
 
-async function startServer(): Promise<void> {
+// Wraps a handler so a rejected promise (e.g. a storage failure) reaches the JSON error handler.
+function wrapAsync(handler: (req: any, res: Response, next: NextFunction) => unknown) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    Promise.resolve(handler(req, res, next)).catch(next);
+  };
+}
+
+export function createApp(): express.Express {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
+  const rawGet = app.get.bind(app);
+  const rawPost = app.post.bind(app);
+  (app as any).get = (route: any, ...handlers: any[]) =>
+    handlers.length === 0 ? rawGet(route) : rawGet(route, ...handlers.map((h) => wrapAsync(h)));
+  (app as any).post = (route: any, ...handlers: any[]) => rawPost(route, ...handlers.map((h) => wrapAsync(h)));
 
   // Auth: Student sign-in (nickname/classroom name)
-  app.post('/api/auth/student', (req: Request, res: Response) => {
+  app.post('/api/auth/student', async (req: Request, res: Response) => {
     const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
     if (!rawName || rawName.length > 40) {
       res.status(400).json({ error: 'Please enter a short student nickname (1–40 characters).' });
       return;
     }
 
-    const db = loadDb();
+    const db = await loadDb();
     const studentId = sanitizeStudentId(rawName);
     if (!db.students[studentId]) {
       db.students[studentId] = {
@@ -1818,7 +1863,7 @@ async function startServer(): Promise<void> {
       createdAt: new Date().toISOString(),
     };
     db.sessions[token] = session;
-    saveDb(db);
+    await saveDb(db);
 
     res.json({
       session,
@@ -1827,8 +1872,8 @@ async function startServer(): Promise<void> {
   });
 
   // Auth: Check teacher passcode status
-  app.get('/api/auth/teacher-status', (_req: Request, res: Response) => {
-    const db = loadDb();
+  app.get('/api/auth/teacher-status', async (_req: Request, res: Response) => {
+    const db = await loadDb();
     const envConfigured = Boolean(process.env.TEACHER_PASSCODE && process.env.TEACHER_PASSCODE.trim().length > 0);
     res.json({
       teacherEmailMasked: maskEmail(TEACHER_EMAIL),
@@ -1838,7 +1883,7 @@ async function startServer(): Promise<void> {
   });
 
   // Auth: Teacher sign-in (email + passcode, or first-run claim if unset)
-  app.post('/api/auth/teacher', (req: Request, res: Response) => {
+  app.post('/api/auth/teacher', async (req: Request, res: Response) => {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode : '';
     const isSetup = Boolean(req.body?.isSetup);
@@ -1853,7 +1898,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const db = loadDb();
+    const db = await loadDb();
     const envPasscode = process.env.TEACHER_PASSCODE?.trim();
 
     if (envPasscode) {
@@ -1884,25 +1929,25 @@ async function startServer(): Promise<void> {
       createdAt: new Date().toISOString(),
     };
     db.sessions[token] = session;
-    saveDb(db);
+    await saveDb(db);
 
     res.json({ session });
   });
 
   // Auth: Logout
-  app.post('/api/auth/logout', (req: Request, res: Response) => {
+  app.post('/api/auth/logout', async (req: Request, res: Response) => {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     if (token) {
-      const db = loadDb();
+      const db = await loadDb();
       delete db.sessions[token];
-      saveDb(db);
+      await saveDb(db);
     }
     res.json({ ok: true });
   });
 
   // Current student profile
-  app.get('/api/me', requireAuth, (req: AuthedRequest, res: Response) => {
+  app.get('/api/me', requireAuth, async (req: AuthedRequest, res: Response) => {
     const session = req.session!;
     if (session.role === 'teacher') {
       res.json({
@@ -1911,15 +1956,15 @@ async function startServer(): Promise<void> {
       });
       return;
     }
-    const db = loadDb();
+    const db = await loadDb();
     const profile = db.students[session.userId];
     res.json({ session, profile });
   });
 
   // Student's own records ONLY
-  app.get('/api/records', requireAuth, (req: AuthedRequest, res: Response) => {
+  app.get('/api/records', requireAuth, async (req: AuthedRequest, res: Response) => {
     const session = req.session!;
-    const db = loadDb();
+    const db = await loadDb();
     const ownRecords = db.records
       .filter((r) => r.studentId === session.userId)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -1927,7 +1972,7 @@ async function startServer(): Promise<void> {
   });
 
   // Save completed writing + compute level up/down + award stickers + hatch dino eggs
-  app.post('/api/records', requireAuth, (req: AuthedRequest, res: Response) => {
+  app.post('/api/records', requireAuth, async (req: AuthedRequest, res: Response) => {
     const session = req.session!;
     if (session.role !== 'student') {
       res.status(403).json({ error: 'Only student accounts save writing records.' });
@@ -1990,7 +2035,7 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    const db = loadDb();
+    const db = await loadDb();
     const profile = db.students[session.userId];
     if (!profile) {
       res.status(404).json({ error: 'Student profile not found.' });
@@ -2161,7 +2206,7 @@ async function startServer(): Promise<void> {
     };
 
     db.records.push(newRecord);
-    saveDb(db);
+    await saveDb(db);
 
     res.json({
       record: newRecord,
@@ -2173,8 +2218,8 @@ async function startServer(): Promise<void> {
   });
 
   // Read-only Teacher View endpoint (Teacher email only)
-  app.get('/api/teacher/records', requireTeacher, (_req: AuthedRequest, res: Response) => {
-    const db = loadDb();
+  app.get('/api/teacher/records', requireTeacher, async (_req: AuthedRequest, res: Response) => {
+    const db = await loadDb();
     const sorted = [...db.records].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
@@ -2507,7 +2552,26 @@ async function startServer(): Promise<void> {
     }
   });
 
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Not found.' });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[api] unexpected error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Something went wrong on the server. Please try again.' });
+    }
+  });
+
+  return app;
+}
+
+async function startServer(): Promise<void> {
+  const app = express();
+  app.use(createApp());
+
   if (!IS_PROD) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -2526,7 +2590,10 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+// On Vercel the app is served by api/index.ts, so only listen when run directly.
+if (!IS_VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
