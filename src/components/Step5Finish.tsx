@@ -141,8 +141,7 @@ export default function Step5Finish({
   onDoneGoStickers,
   onWriteAnother,
 }: Step5FinishProps) {
-  const [changedChoice, setChangedChoice] = useState<string>('Big letter');
-  const [changedNote, setChangedNote] = useState<string>('');
+  const [changedChoices, setChangedChoices] = useState<string[]>([]);
   const [selfCheck, setSelfCheck] = useState<SelfCheckAnswers>({
     bigLetter: null,
     periodEnd: null,
@@ -202,8 +201,8 @@ export default function Step5Finish({
     setSaving(true);
     try {
       const result = await onSaveRecord({
-        changedChoice,
-        changedNote: changedNote.trim(),
+        changedChoice: changedChoices.join(', '),
+        changedNote: '',
         selfCheck,
       });
       setSavedResult(result);
@@ -479,17 +478,22 @@ export default function Step5Finish({
           {/* What I changed + Emoji Self-check */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <section className="lg:col-span-6 bg-white border border-[#E2E8E1] rounded-2xl p-5 space-y-4">
-              <h2 className="font-display font-bold text-lg text-slate-900">What I changed</h2>
+              <div>
+                <h2 className="font-display font-bold text-lg text-slate-900">What I changed</h2>
+                <p className="text-sm text-slate-600">Tap all that you changed! (고친 것을 모두 골라요!)</p>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {WHAT_I_CHANGED_CHOICES.map((c) => {
-                  const selected = changedChoice === c.label;
+                  const selected = changedChoices.includes(c.label);
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => {
                         playTapSound(soundEnabled);
-                        setChangedChoice(c.label);
+                        setChangedChoices((prev) =>
+                          prev.includes(c.label) ? prev.filter((l) => l !== c.label) : [...prev, c.label]
+                        );
                       }}
                       className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-semibold flex items-center gap-1.5 transition-colors ${
                         selected
@@ -502,20 +506,6 @@ export default function Step5Finish({
                     </button>
                   );
                 })}
-              </div>
-              <div>
-                <label htmlFor="changed-note" className="block text-xs font-semibold text-slate-600 mb-1">
-                  Write one short line about your change (optional):
-                </label>
-                <input
-                  id="changed-note"
-                  type="text"
-                  maxLength={140}
-                  value={changedNote}
-                  onChange={(e) => setChangedNote(e.target.value)}
-                  placeholder="e.g., I changed it to It!"
-                  className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#E2E8E1] bg-[#F8FAF7] text-base focus:bg-white focus:outline-2 focus:outline-emerald-600"
-                />
               </div>
             </section>
 

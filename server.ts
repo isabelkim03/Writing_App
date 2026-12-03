@@ -1988,7 +1988,7 @@ export function createApp(): express.Express {
           fixEn: String(p?.fixEn || '').slice(0, 120),
         }))
       : [];
-    const changedChoice = typeof body.changedChoice === 'string' ? body.changedChoice.slice(0, 50) : '';
+    const changedChoice = typeof body.changedChoice === 'string' ? body.changedChoice.slice(0, 120) : '';
     const changedNote = typeof body.changedNote === 'string' ? body.changedNote.slice(0, 160) : '';
     const basketWords = Array.isArray(body.basketWords)
       ? body.basketWords.slice(0, 20).map((w: unknown) => String(w).slice(0, 32))
